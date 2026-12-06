@@ -582,7 +582,12 @@ pub fn try_mps_gru_forward(
     has_bias: bool,
     training: bool,
 ) -> Option<(CubeTensor, Option<CubeTensor>)> {
-    if !can_use_mps_gru(x) {
+    if !can_use_mps_gru(x)
+        || w_ih.dtype != x.dtype
+        || w_hh.dtype != x.dtype
+        || h0.dtype != x.dtype
+        || (has_bias && (b_ih.dtype != x.dtype || b_hh.dtype != x.dtype))
+    {
         return None;
     }
     let mps_dtype = mps_data_type(x.dtype)?;
@@ -746,7 +751,15 @@ pub fn try_mps_gru_backward(
     CubeTensor,
     CubeTensor,
 )> {
-    if !can_use_mps_gru(x) {
+    if !can_use_mps_gru(x)
+        || w_ih.dtype != x.dtype
+        || w_hh.dtype != x.dtype
+        || h0.dtype != x.dtype
+        || output_fwd.dtype != x.dtype
+        || z_state.dtype != x.dtype
+        || grad_output.dtype != x.dtype
+        || (has_bias && (b_ih.dtype != x.dtype || b_hh.dtype != x.dtype))
+    {
         return None;
     }
     let mps_dtype = mps_data_type(x.dtype)?;

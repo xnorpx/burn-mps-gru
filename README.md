@@ -68,6 +68,29 @@ Measured on Apple M5 Max (`cargo run --release --example benchmark`, F32, 1-laye
 | `(64, 150, 128, 128)` | 118.22 ms | 7.98 ms (min 5.27 ms) | 808.92 ms | 25.79 ms (min 18.26 ms) | **31.4×** |
 | `(128, 100, 128, 256)` | 125.85 ms | 9.51 ms (min 7.07 ms) | 562.10 ms | 23.26 ms (min 18.08 ms) | **24.2×** |
 
+## Examples
+
+All examples compile with `#![forbid(unsafe_code)]`:
+
+- [`examples/basic_training.rs`](examples/basic_training.rs) — 2-layer stacked `FusedGru` + `Linear` trained with `AdamW` on `Device::metal().autodiff()`, followed by `model.valid()` inference:
+  ```sh
+  cargo run --example basic_training
+  ```
+- [`examples/bidirectional_and_migration.rs`](examples/bidirectional_and_migration.rs) — `FusedBiGru` forward/backward and migrating existing `burn::nn::Gru` / `burn::nn::BiGru` models via `from_burn_gru`, `from_burn_bigru`, `run_burn_gru`, and `run_burn_bigru`:
+  ```sh
+  cargo run --example bidirectional_and_migration
+  ```
+- [`examples/f16_and_amp.rs`](examples/f16_and_amp.rs) — native `F16` and AMP-style mixed precision (`F32` master weights cast to `F16` for MPSGraph compute with gradients flowing back to `F32` master weights):
+  ```sh
+  cargo run --example f16_and_amp
+  ```
+- [`examples/benchmark.rs`](examples/benchmark.rs) — inference and forward+backward timings comparing `burn::nn::Gru` against `FusedGru`:
+  ```sh
+  cargo run --release --example benchmark
+  ```
+
+See [`AGENTS.md`](AGENTS.md) for an agent-focused integration and architecture reference (Cargo `[patch]` setup, weight layouts, feature flags, and `MPSGraph` invariants).
+
 ## Testing
 
 ```sh

@@ -39,4 +39,5 @@ objc2-foundation = { version = "0.3", features = ["NSArray", "NSDictionary", "NS
 objc2-metal = { version = "0.3", features = ["MTLBuffer", "MTLCommandQueue", "MTLDevice", "MTLResource"] }
 
 [dev-dependencies]
+burn = { git = "https://github.com/xnorpx/burn", rev = "6f5bdd72c0b69d45c3c638882cc3be0c436fa4b5", default-features = false, features = ["optim"] }
 half = "2"

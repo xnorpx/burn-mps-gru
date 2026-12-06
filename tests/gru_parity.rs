@@ -849,6 +849,77 @@ fn metal_mps_non_contiguous_and_suballocated_pool_offsets() {
 
 #[cfg(all(feature = "metal", target_vendor = "apple"))]
 #[test]
+fn metal_mps_amp_f32_master_weights_to_f16_compute() {
+    use burn::tensor::FloatDType;
+
+    let metal = Device::metal().autodiff();
+    let flex = Device::flex().autodiff();
+    let (b, t, i, h) = (3, 8, 6, 8);
+
+    let g_ref = FusedGruConfig::new(i, h).init(&flex);
+    let mut g_m = FusedGruConfig::new(i, h).init(&metal);
+    g_m.weight_ih = Param::from_tensor(
+        Tensor::<2>::from_data(g_ref.weight_ih.val().into_data(), &metal).require_grad(),
+    );
+    g_m.weight_hh = Param::from_tensor(
+        Tensor::<2>::from_data(g_ref.weight_hh.val().into_data(), &metal).require_grad(),
+    );
+    g_m.bias_ih = Some(Param::from_tensor(
+        Tensor::<1>::from_data(g_ref.bias_ih.as_ref().unwrap().val().into_data(), &metal)
+            .require_grad(),
+    ));
+    g_m.bias_hh = Some(Param::from_tensor(
+        Tensor::<1>::from_data(g_ref.bias_hh.as_ref().unwrap().val().into_data(), &metal)
+            .require_grad(),
+    ));
+
+    let x_ref = det_tensor([b, t, i], 51, &flex, DType::F32).require_grad();
+    let x_m = det_tensor([b, t, i], 51, &metal, DType::F32).require_grad();
+
+    let (out_ref, _) = g_ref.forward_with_state(x_ref.clone(), None);
+    let grads_ref = out_ref.clone().sum().backward();
+
+    let (out_m_f16, _) = gru(
+        x_m.clone().cast(FloatDType::F16),
+        g_m.weight_ih.val().cast(FloatDType::F16),
+        g_m.weight_hh.val().cast(FloatDType::F16),
+        g_m.bias_ih.as_ref().map(|b| b.val().cast(FloatDType::F16)),
+        g_m.bias_hh.as_ref().map(|b| b.val().cast(FloatDType::F16)),
+        None,
+        GruOptions::default(),
+    );
+    assert_eq!(out_m_f16.dtype(), DType::F16);
+    let grads_m = out_m_f16.clone().cast(FloatDType::F32).sum().backward();
+
+    let master_gw = g_m.weight_hh.grad(&grads_m).expect("F32 master grad_w_hh");
+    assert_eq!(master_gw.dtype(), DType::F32);
+    assert_close(
+        &out_m_f16.into_data(),
+        &out_ref.into_data(),
+        2e-2,
+        "amp f16 out",
+    );
+    assert_close(
+        &master_gw.into_data(),
+        &g_ref.weight_hh.grad(&grads_ref).unwrap().into_data(),
+        2e-2,
+        "amp f32 master grad_w_hh",
+    );
+}
+
+#[cfg(all(feature = "metal", target_vendor = "apple"))]
+#[test]
+#[should_panic(expected = "must match input dtype")]
+fn gru_rejects_mismatched_input_and_weight_dtypes() {
+    let dev = Device::metal();
+    let x = det_tensor([2, 4, 6], 1, &dev, DType::F16);
+    let w_ih = det_tensor([24, 6], 2, &dev, DType::F32);
+    let w_hh = det_tensor([24, 8], 3, &dev, DType::F32);
+    let _ = gru(x, w_ih, w_hh, None, None, None, GruOptions::default());
+}
+
+#[cfg(all(feature = "metal", target_vendor = "apple"))]
+#[test]
 fn metal_zero_length_sequence_fallback() {
     let dev = Device::metal();
     let fused = FusedGruConfig::new(4, 6).init(&dev);

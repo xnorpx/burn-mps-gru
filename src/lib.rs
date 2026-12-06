@@ -127,10 +127,35 @@ pub fn gru(
         "gru: weight_ih second dim ({w_in}) must match input feature dim ({input_size})"
     );
 
+    assert_eq!(
+        weight_ih.dtype(),
+        dtype,
+        "gru: weight_ih dtype ({:?}) must match input dtype ({dtype:?})",
+        weight_ih.dtype()
+    );
+    assert_eq!(
+        weight_hh.dtype(),
+        dtype,
+        "gru: weight_hh dtype ({:?}) must match input dtype ({dtype:?})",
+        weight_hh.dtype()
+    );
+
     let w_ih = weight_ih.unsqueeze_dim::<3>(0);
     let w_hh = weight_hh.unsqueeze_dim::<3>(0);
     let (has_bias, b_ih, b_hh) = match (bias_ih, bias_hh) {
         (Some(bih), Some(bhh)) => {
+            assert_eq!(
+                bih.dtype(),
+                dtype,
+                "gru: bias_ih dtype ({:?}) must match input dtype ({dtype:?})",
+                bih.dtype()
+            );
+            assert_eq!(
+                bhh.dtype(),
+                dtype,
+                "gru: bias_hh dtype ({:?}) must match input dtype ({dtype:?})",
+                bhh.dtype()
+            );
             assert_eq!(
                 bih.dims(),
                 [3 * hidden],
@@ -156,6 +181,12 @@ pub fn gru(
 
     let h0 = match state {
         Some(h) => {
+            assert_eq!(
+                h.dtype(),
+                dtype,
+                "gru: state dtype ({:?}) must match input dtype ({dtype:?})",
+                h.dtype()
+            );
             assert_eq!(
                 h.dims(),
                 [batch, hidden],
@@ -254,8 +285,33 @@ pub fn bigru(
         "bigru: weight_ih third dim ({w_in}) must match input feature dim ({input_size})"
     );
 
+    assert_eq!(
+        weight_ih.dtype(),
+        dtype,
+        "bigru: weight_ih dtype ({:?}) must match input dtype ({dtype:?})",
+        weight_ih.dtype()
+    );
+    assert_eq!(
+        weight_hh.dtype(),
+        dtype,
+        "bigru: weight_hh dtype ({:?}) must match input dtype ({dtype:?})",
+        weight_hh.dtype()
+    );
+
     let (has_bias, b_ih, b_hh) = match (bias_ih, bias_hh) {
         (Some(bih), Some(bhh)) => {
+            assert_eq!(
+                bih.dtype(),
+                dtype,
+                "bigru: bias_ih dtype ({:?}) must match input dtype ({dtype:?})",
+                bih.dtype()
+            );
+            assert_eq!(
+                bhh.dtype(),
+                dtype,
+                "bigru: bias_hh dtype ({:?}) must match input dtype ({dtype:?})",
+                bhh.dtype()
+            );
             assert_eq!(
                 bih.dims(),
                 [2, 3 * hidden],
@@ -281,6 +337,12 @@ pub fn bigru(
 
     let h0 = match state {
         Some(h) => {
+            assert_eq!(
+                h.dtype(),
+                dtype,
+                "bigru: state dtype ({:?}) must match input dtype ({dtype:?})",
+                h.dtype()
+            );
             assert_eq!(
                 h.dims(),
                 [2, batch, hidden],
