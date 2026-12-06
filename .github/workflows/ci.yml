@@ -27,7 +27,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -54,7 +54,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -71,7 +71,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -93,18 +93,18 @@ jobs:
         run: cargo doc --no-deps --features flex
 
       - name: Run Flex + capability tests
-        run: cargo test --features flex --test gru_parity device_capability_detection flex_unidir_and_bidir_parity
+        run: cargo test --features flex --test gru_parity -- device_capability_detection flex_unidir_and_bidir_parity
 
-      - name: Run Metal MPSGraph tests (when Metal 3 GPU is available)
+      - name: Run Metal MPSGraph tests (when Metal 3+ GPU is available)
         run: |
           if system_profiler SPDisplaysDataType 2>/dev/null | grep -qiE "Metal [3-9]"; then
-            echo "Metal 3 GPU detected; running full MPSGraph test suite and examples."
+            echo "Metal 3+ GPU detected; running full MPSGraph test suite and examples."
             cargo test --features flex
             cargo run --example basic_training
             cargo run --example bidirectional_and_migration
             cargo run --example f16_and_amp
           else
-            echo "::notice::Virtualized macOS runner lacks Metal 3 GPU; ran compile/link/clippy/doc + Flex tests."
+            echo "::notice::Virtualized macOS runner lacks Metal 3+ GPU; ran compile/link/clippy/doc + Flex tests."
           fi
 
   security:
@@ -113,7 +113,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
