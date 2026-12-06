@@ -41,3 +41,19 @@ objc2-metal = { version = "0.3", features = ["MTLBuffer", "MTLCommandQueue", "MT
 [dev-dependencies]
 burn = { git = "https://github.com/xnorpx/burn", rev = "6f5bdd72c0b69d45c3c638882cc3be0c436fa4b5", default-features = false, features = ["optim"] }
 half = "2"
+
+[[example]]
+name = "basic_training"
+required-features = ["metal", "autodiff"]
+
+[[example]]
+name = "bidirectional_and_migration"
+required-features = ["metal", "autodiff"]
+
+[[example]]
+name = "f16_and_amp"
+required-features = ["metal", "autodiff"]
+
+[[example]]
+name = "benchmark"
+required-features = ["metal", "autodiff"]

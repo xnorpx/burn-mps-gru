@@ -3,10 +3,9 @@
 use burn::module::Param;
 use burn::nn::{BiGru, BiGruConfig, Gru, GruConfig};
 use burn::tensor::{DType, Device, Tensor, TensorData};
-use burn_mps_gru::{
-    FusedBiGru, FusedBiGruConfig, FusedGru, FusedGruConfig, GruOptions, bigru, gru,
-    is_mps_gru_available, run_burn_bigru, run_burn_gru,
-};
+use burn_mps_gru::{FusedBiGru, FusedBiGruConfig, FusedGru, FusedGruConfig, is_mps_gru_available};
+#[cfg(all(feature = "metal", target_vendor = "apple"))]
+use burn_mps_gru::{GruOptions, bigru, gru, run_burn_bigru, run_burn_gru};
 
 /// Deterministic non-symmetric LCG values in `[-0.5, 0.5]` so wrong transposes,
 /// gate swaps, or sign flips always fail numerical assertions.
