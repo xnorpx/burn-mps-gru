@@ -1,0 +1,42 @@
+[package]
+name = "burn-mps-gru"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Apple MPSGraph fused GRU backend extension for Burn's native Metal backend"
+repository = "https://github.com/xnorpx/burn-mps-gru"
+keywords = ["burn", "deep-learning", "gru", "metal", "mpsgraph"]
+categories = ["science"]
+
+[features]
+default = ["std", "metal", "fusion", "autodiff"]
+std = ["burn/std"]
+autodiff = ["burn/autodiff"]
+fusion = ["burn/fusion"]
+cubecl = ["dep:burn-cubecl", "dep:futures-lite"]
+
+# CubeCL runtimes
+metal = ["cubecl", "burn/metal", "burn-cubecl?/metal"]
+wgpu = ["cubecl", "burn/wgpu", "burn-cubecl?/wgpu"]
+wgpu-msl = ["cubecl", "burn/wgpu-msl", "burn-cubecl?/wgpu-msl"]
+vulkan = ["cubecl", "burn/vulkan", "burn-cubecl?/vulkan"]
+cuda = ["cubecl", "burn/cuda", "burn-cubecl?/cuda"]
+rocm = ["cubecl", "burn/rocm", "burn-cubecl?/hip"]
+cpu = ["cubecl", "burn/cpu", "burn-cubecl?/cpu"]
+
+# Pure-Rust CPU backend
+flex = ["burn/flex"]
+
+[dependencies]
+burn = { git = "https://github.com/xnorpx/burn", rev = "6f5bdd72c0b69d45c3c638882cc3be0c436fa4b5", default-features = false, features = ["extension"] }
+burn-cubecl = { git = "https://github.com/xnorpx/burn", rev = "6f5bdd72c0b69d45c3c638882cc3be0c436fa4b5", default-features = false, optional = true }
+futures-lite = { version = "2", optional = true }
+
+# Reuse the exact objc2 crates already pulled in by cubecl-metal — no extra MPSGraph crate required.
+[target.'cfg(target_vendor = "apple")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", features = ["NSArray", "NSDictionary", "NSObject", "NSString", "NSValue"] }
+objc2-metal = { version = "0.3", features = ["MTLBuffer", "MTLCommandQueue", "MTLDevice", "MTLResource"] }
+
+[dev-dependencies]
+half = "2"
